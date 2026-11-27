@@ -556,18 +556,18 @@ function renderHistory(items, meta = {}) {
       <table class="history-table">
         <thead>
           <tr>
-            <th>File</th>
-            <th>Type</th>
-            <th>Result</th>
-            <th>Time</th>
-            <th>Date</th>
-            <th></th>
+            <th style="width:32%;">File</th>
+            <th style="width:13%;">Type</th>
+            <th style="width:20%;">Result</th>
+            <th style="width:14%;">Time</th>
+            <th style="width:17%;">Date</th>
+            <th style="width:4%;text-align:center;"></th>
           </tr>
         </thead>
         <tbody>
           ${items.map(item => `
             <tr>
-              <td style="font-weight:500;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+              <td style="font-weight:500;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
                 ${escapeHtml(item.filename || '—')}
               </td>
               <td>
@@ -582,7 +582,7 @@ function renderHistory(items, meta = {}) {
                 ${item.inference_time_ms != null ? item.inference_time_ms + 'ms' : '—'}
               </td>
               <td style="color:var(--text-muted);font-size:12px;">${item.timestamp || '—'}</td>
-              <td>
+              <td style="text-align:center;">
                 <button class="delete-btn" onclick="deleteHistoryItem('${item.id}')" title="Delete">🗑</button>
               </td>
             </tr>
@@ -655,9 +655,6 @@ function renderDashboardStats(history) {
   const total = history.length;
   const realCount = history.filter(h => h.label === 'REAL').length;
   const fakeCount = history.filter(h => h.label === 'DEEPFAKE' || h.label === 'FAKE').length;
-  const avgConfidence = total > 0
-    ? (history.reduce((s, h) => s + (h.confidence || 0), 0) / total).toFixed(1)
-    : '—';
 
   const el = (id, val) => {
     const e = document.getElementById(id);
@@ -667,7 +664,6 @@ function renderDashboardStats(history) {
   el('stat-total', total);
   el('stat-real', realCount);
   el('stat-fake', fakeCount);
-  el('stat-confidence', avgConfidence !== '—' ? avgConfidence + '%' : '—');
 }
 
 function renderTrainingChart() {

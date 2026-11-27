@@ -2102,12 +2102,6 @@ input, textarea { font-family: inherit; }
   border: 1px solid rgba(239,68,68,0.25);
 }
 
-.confidence-pill {
-  font-family: 'JetBrains Mono', monospace;
-  font-weight: 600;
-  color: var(--text-primary) !important;
-}
-
 .delete-btn {
   background: none;
   border: none;
