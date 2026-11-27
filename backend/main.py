@@ -195,7 +195,14 @@ class ContactInquiryRequest(BaseModel):
 def read_root():
     html_path = os.path.join(os.path.dirname(__file__), "static", "index.html")
     if os.path.exists(html_path):
-        return FileResponse(html_path)
+        return FileResponse(
+            html_path,
+            headers={
+                "Cache-Control": "no-cache, no-store, must-revalidate",
+                "Pragma": "no-cache",
+                "Expires": "0",
+            },
+        )
     return {
         "status": "online",
         "message": "AI-Powered Deepfake & Media Verification Platform API",

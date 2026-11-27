@@ -559,7 +559,6 @@ function renderHistory(items, meta = {}) {
             <th>File</th>
             <th>Type</th>
             <th>Result</th>
-            <th>Integrity Status</th>
             <th>Time</th>
             <th>Date</th>
             <th></th>
@@ -576,11 +575,8 @@ function renderHistory(items, meta = {}) {
               </td>
               <td>
                 <span class="history-label-badge ${item.label === 'REAL' ? 'real' : 'fake'}">
-                  ${item.label === 'REAL' ? '✓' : '⚠'} ${item.label === 'REAL' ? 'AUTHENTIC' : 'DEEPFAKE'}
+                  ${item.label === 'REAL' ? '✓ AUTHENTIC' : '⚠ DEEPFAKE'}
                 </span>
-              </td>
-              <td style="font-weight:700; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.04em; color:${item.label === 'REAL' ? '#10b981' : '#ef4444'};">
-                ${item.label === 'REAL' ? 'VERIFIED ORGANIC' : 'MANIPULATION DETECTED'}
               </td>
               <td style="color:var(--text-muted);font-family:'JetBrains Mono',monospace;font-size:12px;">
                 ${item.inference_time_ms != null ? item.inference_time_ms + 'ms' : '—'}
