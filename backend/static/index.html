@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/css/styles.css?v=4.0" />
+  <link rel="stylesheet" href="/static/css/styles.css?v=4.5" />
 </head>
 <body>
 
@@ -843,11 +843,12 @@
             <div class="upload-subtitle">Drag &amp; drop or click to browse</div>
             <div class="upload-formats">
               <span class="format-tag">JPG</span>
+              <span class="format-tag">JPEG</span>
               <span class="format-tag">PNG</span>
               <span class="format-tag">BMP</span>
               <span class="format-tag">WEBP</span>
             </div>
-            <input type="file" id="image-input" accept="image/*" aria-label="Image file input" />
+            <input type="file" id="image-input" accept=".jpg,.jpeg,.png,.bmp,.webp,image/jpeg,image/png,image/bmp,image/webp" aria-label="Image file input" />
             <div id="image-preview" style="display:none;"></div>
           </div>
 
@@ -862,7 +863,7 @@
               <span class="format-tag">MOV</span>
               <span class="format-tag">MKV</span>
             </div>
-            <input type="file" id="video-input" accept="video/*" aria-label="Video file input" />
+            <input type="file" id="video-input" accept=".mp4,.avi,.mov,.mkv,video/mp4,video/x-msvideo,video/quicktime,video/x-matroska,video/*" aria-label="Video file input" />
             <div id="video-preview" style="display:none;"></div>
           </div>
         </div>
@@ -879,22 +880,53 @@
           </div>
 
           <div class="results-grid">
-            <!-- Left: Verdict Card -->
+            <!-- Left: Verdict Card & Uploaded Media Preview -->
             <div>
               <div id="verdict-card" class="card verdict-card">
                 <div class="verdict-glow"></div>
                 <div class="verdict-label">Detection Verdict</div>
                 <div id="verdict-result" class="verdict-result">—</div>
 
-                <!-- Forensic Status Display (No numerical score) -->
-                <div class="verdict-status-container" style="margin: 22px auto 18px; padding: 20px 16px; border-radius: 12px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.07); text-align: center;">
-                  <div id="verdict-icon" style="font-size: 56px; line-height: 1; margin-bottom: 12px; filter: drop-shadow(0 0 16px rgba(0,240,255,0.3));">🛡️</div>
-                  <div id="verdict-badge-pill" style="display: inline-block; padding: 6px 18px; border-radius: 9999px; font-size: 0.85rem; font-weight: 800; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; background: rgba(0,240,255,0.1); border: 1px solid #00f0ff; color: #00f0ff;">
+                <!-- Model Confidence Score Ring -->
+                <div class="confidence-ring-container" id="confidence-ring-container">
+                  <svg class="confidence-ring" viewBox="0 0 160 160">
+                    <circle class="confidence-ring-bg" cx="80" cy="80" r="70" />
+                    <circle id="confidence-ring-fill" class="confidence-ring-fill" cx="80" cy="80" r="70"
+                            stroke-dasharray="439.82" stroke-dashoffset="439.82" />
+                  </svg>
+                  <div class="confidence-value">
+                    <div id="confidence-number" class="confidence-number">—</div>
+                    <div class="confidence-unit">CONFIDENCE</div>
+                  </div>
+                </div>
+
+                <!-- Forensic Status Display -->
+                <div class="verdict-status-container" style="margin: 16px auto 14px; padding: 16px; border-radius: 12px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.07); text-align: center;">
+                  <div id="verdict-icon" style="font-size: 42px; line-height: 1; margin-bottom: 8px; filter: drop-shadow(0 0 16px rgba(0,240,255,0.3));">🛡️</div>
+                  <div id="verdict-badge-pill" style="display: inline-block; padding: 5px 16px; border-radius: 9999px; font-size: 0.82rem; font-weight: 800; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; background: rgba(0,240,255,0.1); border: 1px solid #00f0ff; color: #00f0ff;">
                     ANALYSIS COMPLETE
                   </div>
-                  <p id="verdict-explanation" style="margin: 14px 0 0; font-size: 0.92rem; color: var(--text-secondary); line-height: 1.55;">
+                  <p id="verdict-explanation" style="margin: 10px 0 0; font-size: 0.88rem; color: var(--text-secondary); line-height: 1.5;">
                     Forensic classification evaluated against DeepGuard neural verification models.
                   </p>
+                </div>
+
+                <!-- Probability Bars -->
+                <div class="probability-bars" id="probability-bars" style="margin: 14px 0 16px;">
+                  <div class="prob-row">
+                    <span class="prob-label real">REAL</span>
+                    <div class="prob-bar-track">
+                      <div id="prob-bar-real" class="prob-bar-fill real" style="width: 0%;"></div>
+                    </div>
+                    <span id="prob-pct-real" style="font-size: 11px; font-family: 'JetBrains Mono', monospace; color: var(--text-secondary); min-width: 42px; text-align: right;">—</span>
+                  </div>
+                  <div class="prob-row">
+                    <span class="prob-label fake">FAKE</span>
+                    <div class="prob-bar-track">
+                      <div id="prob-bar-fake" class="prob-bar-fill fake" style="width: 0%;"></div>
+                    </div>
+                    <span id="prob-pct-fake" style="font-size: 11px; font-family: 'JetBrains Mono', monospace; color: var(--text-secondary); min-width: 42px; text-align: right;">—</span>
+                  </div>
                 </div>
 
                 <!-- Meta Info -->
@@ -911,6 +943,24 @@
                     <div id="meta-id" class="meta-value">—</div>
                     <div class="meta-label">Record ID</div>
                   </div>
+                </div>
+              </div>
+
+              <!-- Uploaded Media Preview in Results -->
+              <div id="results-media-card" class="card results-media-card" style="margin-top: 20px;">
+                <div class="card-header" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+                  <div class="card-title" style="font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px;">
+                    <span id="results-media-icon">🖼️</span> Uploaded Media Preview
+                  </div>
+                  <span id="results-media-badge" class="badge badge-info" style="font-size: 11px; padding: 3px 8px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-weight: 600;">IMAGE</span>
+                </div>
+                <div class="results-media-display" style="border-radius: var(--radius-md); overflow: hidden; background: #000; border: 1px solid var(--border-subtle); display: flex; justify-content: center; align-items: center; min-height: 180px;">
+                  <img id="result-image-preview" class="result-media-img" alt="Analyzed Media Preview" style="max-width: 100%; max-height: 280px; object-fit: contain; display: none;" />
+                  <video id="result-video-preview" class="result-media-video" controls playsinline style="max-width: 100%; max-height: 280px; width: 100%; display: none;"></video>
+                </div>
+                <div class="results-media-meta" style="margin-top: 10px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--text-muted); font-family: 'JetBrains Mono', monospace;">
+                  <span id="results-media-filename" style="max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">—</span>
+                  <span id="results-media-filesize">—</span>
                 </div>
               </div>
             </div>
@@ -937,6 +987,14 @@
                   </div>
                   <div class="frame-scores-chart">
                     <canvas id="frame-scores-canvas" class="frame-scores-canvas" aria-label="Frame scores chart"></canvas>
+                  </div>
+                  <!-- Frame-by-frame detection summary -->
+                  <div class="frame-summary-header" style="margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center;">
+                    <span style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-secondary);">Frame-by-Frame Detection Summary</span>
+                    <span id="frame-summary-badge" style="font-size: 11px; font-family: 'JetBrains Mono', monospace; color: var(--text-muted);">0 Frames Analyzed</span>
+                  </div>
+                  <div id="frame-summary-list" class="frame-summary-list" style="margin-top: 10px; max-height: 220px; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px;">
+                    <!-- Populated dynamically via JS -->
                   </div>
                 </div>
 
@@ -1203,7 +1261,7 @@
     </div><!-- end .app-container -->
   </div><!-- end #app-wrapper -->
 
-  <script src="/static/js/app.js?v=4.0"></script>
+  <script src="/static/js/app.js?v=4.5"></script>
   <script>
     /* ══ Page Switching & Landing Animations ══ */
     (function () {

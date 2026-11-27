@@ -1543,9 +1543,17 @@ input, textarea { font-family: inherit; }
   box-shadow: 0 0 40px rgba(79, 70, 229, 0.2);
 }
 .upload-zone.has-file {
-  border-color: var(--accent-green);
+  border-color: var(--accent-cyan);
   border-style: solid;
-  background: rgba(16, 185, 129, 0.04);
+  background: rgba(6, 182, 212, 0.04);
+  padding: 16px;
+}
+
+.upload-zone.has-file .upload-icon,
+.upload-zone.has-file .upload-title,
+.upload-zone.has-file .upload-subtitle,
+.upload-zone.has-file .upload-formats {
+  display: none !important;
 }
 
 .upload-icon {
@@ -1593,48 +1601,218 @@ input, textarea { font-family: inherit; }
 }
 .upload-zone input[type="file"] { display: none; }
 
-.file-preview {
+/* ── File Preview Interactive Card ────────────────────────────── */
+.file-preview-card {
+  width: 100%;
+  padding: 14px;
+  background: rgba(13, 17, 23, 0.95);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  position: relative;
+  z-index: 2;
+  cursor: default;
+  text-align: left;
+}
+
+.file-preview-header {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 10px 14px;
-  background: var(--bg-tertiary);
-  border-radius: var(--radius-md);
-  margin-top: 14px;
-  position: relative;
-  z-index: 1;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 8px;
 }
-.file-preview-thumb {
-  width: 44px; height: 44px;
+
+.file-preview-type-badge {
+  font-size: 11px;
+  font-weight: 700;
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: 0.05em;
+  color: var(--accent-cyan);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.file-preview-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.file-replace-btn {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border-default);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 12px;
   border-radius: var(--radius-sm);
-  object-fit: cover;
-  border: 1px solid var(--border-subtle);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: var(--t-fast);
 }
-.file-preview-info { flex: 1; text-align: left; }
+.file-replace-btn:hover {
+  background: rgba(0, 240, 255, 0.12);
+  border-color: var(--accent-cyan);
+  color: var(--accent-cyan);
+}
+
+.file-remove-btn {
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: var(--accent-red);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: var(--t-fast);
+}
+.file-remove-btn:hover {
+  background: rgba(239, 68, 68, 0.25);
+  border-color: var(--accent-red);
+}
+
+.file-preview-media-box {
+  width: 100%;
+  max-height: 220px;
+  min-height: 140px;
+  background: #000000;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.file-preview-full-img {
+  max-width: 100%;
+  max-height: 220px;
+  object-fit: contain;
+  display: block;
+}
+
+.file-preview-video-player {
+  width: 100%;
+  max-height: 220px;
+  background: #000000;
+  border-radius: var(--radius-md);
+  outline: none;
+}
+
+.file-preview-info-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  padding-top: 4px;
+}
+
+.file-preview-info-details {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  max-width: 70%;
+}
+
 .file-preview-name {
-  font-size: 12.5px;
   font-weight: 600;
   color: var(--text-primary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 180px;
+  font-size: 13px;
 }
-.file-preview-size { font-size: 11px; color: var(--text-muted); }
-.file-remove-btn {
-  width: 26px; height: 26px;
-  border-radius: 50%;
-  background: rgba(239,68,68,0.1);
-  border: 1px solid rgba(239,68,68,0.2);
-  color: var(--accent-red);
-  cursor: pointer;
+
+.file-preview-size {
+  color: var(--text-muted);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+}
+
+.file-preview-ready {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent-green);
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  padding: 3px 8px;
+  border-radius: var(--radius-full);
+  letter-spacing: 0.04em;
+}
+
+/* ── Results Media & Video Summary Enhancements ─────────────── */
+.results-media-card {
+  border: 1px solid var(--border-default);
+  background: var(--bg-card);
+}
+.results-media-display {
+  width: 100%;
+  background: #000000;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 12px;
+}
+.result-media-img {
+  max-width: 100%;
+  max-height: 280px;
+  object-fit: contain;
+  display: block;
+}
+.result-media-video {
+  max-width: 100%;
+  max-height: 280px;
+  width: 100%;
+  display: block;
+}
+
+.frame-pill-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+  font-family: 'JetBrains Mono', monospace;
+  border: 1px solid var(--border-subtle);
   transition: var(--t-fast);
 }
-.file-remove-btn:hover { background: rgba(239,68,68,0.2); }
+.frame-pill-item.suspicious {
+  border-color: rgba(239, 68, 68, 0.3);
+  background: rgba(239, 68, 68, 0.08);
+}
+.frame-pill-item.authentic {
+  border-color: rgba(16, 185, 129, 0.3);
+  background: rgba(16, 185, 129, 0.08);
+}
+.frame-pill-badge {
+  font-weight: 700;
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 3px;
+}
+.frame-pill-badge.suspicious {
+  background: rgba(239, 68, 68, 0.2);
+  color: var(--accent-red);
+}
+.frame-pill-badge.authentic {
+  background: rgba(16, 185, 129, 0.2);
+  color: var(--accent-green);
+}
 
 /* ── Analyze Button ───────────────────────────────────────────── */
 .analyze-btn-container {

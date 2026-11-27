@@ -127,6 +127,36 @@ function updateHealthUI(data) {
 }
 
 // ── Upload Zones ───────────────────────────────────────────────
+// ── File Upload Handlers ───────────────────────────────────────
+const ALLOWED_IMAGE_EXTS = ['.jpg', '.jpeg', '.png', '.bmp', '.webp'];
+const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/bmp', 'image/webp'];
+
+const ALLOWED_VIDEO_EXTS = ['.mp4', '.avi', '.mov', '.mkv'];
+const ALLOWED_VIDEO_TYPES = [
+  'video/mp4',
+  'video/x-msvideo',
+  'video/avi',
+  'video/quicktime',
+  'video/x-matroska',
+  'video/mkv',
+];
+
+function isValidImage(file) {
+  if (!file) return false;
+  const name = (file.name || '').toLowerCase();
+  const extMatch = ALLOWED_IMAGE_EXTS.some(ext => name.endsWith(ext));
+  const typeMatch = file.type && (file.type.startsWith('image/') || ALLOWED_IMAGE_TYPES.includes(file.type.toLowerCase()));
+  return extMatch || typeMatch;
+}
+
+function isValidVideo(file) {
+  if (!file) return false;
+  const name = (file.name || '').toLowerCase();
+  const extMatch = ALLOWED_VIDEO_EXTS.some(ext => name.endsWith(ext));
+  const typeMatch = file.type && (file.type.startsWith('video/') || ALLOWED_VIDEO_TYPES.includes(file.type.toLowerCase()));
+  return extMatch || typeMatch;
+}
+
 function setupUploadZones() {
   const imageZone = document.getElementById('image-upload-zone');
   const videoZone = document.getElementById('video-upload-zone');
@@ -142,7 +172,22 @@ function setupUploadZones() {
 function setupDropZone(zone, input, type) {
   if (!zone || !input) return;
 
-  zone.addEventListener('click', () => input.click());
+  // Click on zone opens file browser, unless clicking inside the preview card / controls
+  zone.addEventListener('click', (e) => {
+    if (e.target.closest('.file-preview-card') || e.target.closest('video') || e.target.closest('button')) {
+      return;
+    }
+    input.click();
+  });
+
+  // Keyboard accessibility
+  zone.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      if (e.target.closest('.file-preview-card') || e.target.closest('video') || e.target.closest('button')) return;
+      e.preventDefault();
+      input.click();
+    }
+  });
 
   zone.addEventListener('dragover', (e) => {
     e.preventDefault();
@@ -157,29 +202,67 @@ function setupDropZone(zone, input, type) {
     e.preventDefault();
     zone.classList.remove('drag-over');
     const files = e.dataTransfer.files;
-    if (files.length > 0) handleFileSelect(files[0], type);
+    if (files && files.length > 0) {
+      handleFileSelect(files[0], type);
+    }
   });
 
   input.addEventListener('change', (e) => {
-    if (e.target.files.length > 0) handleFileSelect(e.target.files[0], type);
+    if (e.target.files && e.target.files.length > 0) {
+      handleFileSelect(e.target.files[0], type);
+    }
   });
 }
 
+function replaceFile(type) {
+  const input = document.getElementById(`${type}-input`);
+  if (input) {
+    input.value = '';
+    input.click();
+  }
+}
+
 function handleFileSelect(file, type) {
-  // Reset other zone
+  if (!file) return;
+
+  // Format validation
+  if (type === 'image') {
+    if (!isValidImage(file)) {
+      showToast('error', 'Unsupported image format. Please select a JPG, JPEG, PNG, BMP, or WEBP file.');
+      const inp = document.getElementById('image-input');
+      if (inp) inp.value = '';
+      return;
+    }
+  } else if (type === 'video') {
+    if (!isValidVideo(file)) {
+      showToast('error', 'Unsupported video format. Please select an MP4, AVI, MOV, or MKV file.');
+      const inp = document.getElementById('video-input');
+      if (inp) inp.value = '';
+      return;
+    }
+  }
+
+  // Revoke previous preview URL to avoid memory leaks
+  if (state.previewUrl) {
+    try { URL.revokeObjectURL(state.previewUrl); } catch (_) {}
+    state.previewUrl = null;
+  }
+
+  // Reset opposite upload zone
   const otherType = type === 'image' ? 'video' : 'image';
   resetUploadZone(otherType);
 
   state.selectedFile = file;
   state.fileType = type;
+  state.previewUrl = URL.createObjectURL(file);
 
   const zone = document.getElementById(`${type}-upload-zone`);
-  zone.classList.add('has-file');
+  if (zone) zone.classList.add('has-file');
 
-  // Show preview
+  // Render file preview with player / image preview, replace and remove actions
   const previewContainer = document.getElementById(`${type}-preview`);
   if (previewContainer) {
-    previewContainer.innerHTML = buildFilePreview(file, type);
+    previewContainer.innerHTML = buildFilePreview(file, type, state.previewUrl);
     previewContainer.style.display = 'block';
   }
 
@@ -187,30 +270,50 @@ function handleFileSelect(file, type) {
   updateAnalyzeButton();
 }
 
-function buildFilePreview(file, type) {
+function buildFilePreview(file, type, previewUrl) {
   const sizeStr = formatFileSize(file.size);
-  let thumbHtml;
+  const isVideo = type === 'video';
 
-  if (type === 'image') {
-    const url = URL.createObjectURL(file);
-    thumbHtml = `<img class="file-preview-thumb" src="${url}" alt="Preview" />`;
-  } else {
-    thumbHtml = `<div class="file-preview-thumb" style="background:var(--bg-tertiary);display:flex;align-items:center;justify-content:center;font-size:20px;">🎬</div>`;
-  }
+  const mediaHtml = isVideo
+    ? `<div class="file-preview-media-box">
+         <video src="${previewUrl}" controls playsinline class="file-preview-video-player" aria-label="Selected video preview"></video>
+       </div>`
+    : `<div class="file-preview-media-box">
+         <img src="${previewUrl}" alt="Selected image preview" class="file-preview-full-img" />
+       </div>`;
 
   return `
-    <div class="file-preview">
-      ${thumbHtml}
-      <div class="file-preview-info">
-        <div class="file-preview-name">${escapeHtml(file.name)}</div>
-        <div class="file-preview-size">${sizeStr}</div>
+    <div class="file-preview-card" onclick="event.stopPropagation();">
+      <div class="file-preview-header">
+        <span class="file-preview-type-badge">
+          ${isVideo ? '🎬 VIDEO SELECTED' : '🖼️ IMAGE SELECTED'}
+        </span>
+        <div class="file-preview-actions">
+          <button type="button" class="file-replace-btn" onclick="replaceFile('${type}'); event.stopPropagation();" title="Replace file">
+            🔄 Replace
+          </button>
+          <button type="button" class="file-remove-btn" onclick="removeFile('${type}'); event.stopPropagation();" title="Remove file">
+            ✕ Remove
+          </button>
+        </div>
       </div>
-      <button class="file-remove-btn" onclick="removeFile('${type}'); event.stopPropagation();">✕</button>
+      ${mediaHtml}
+      <div class="file-preview-info-row">
+        <div class="file-preview-info-details">
+          <span class="file-preview-name" title="${escapeHtml(file.name)}">${escapeHtml(file.name)}</span>
+          <span class="file-preview-size">${sizeStr}</span>
+        </div>
+        <span class="file-preview-ready">Ready to Analyze</span>
+      </div>
     </div>
   `;
 }
 
 function removeFile(type) {
+  if (state.previewUrl) {
+    try { URL.revokeObjectURL(state.previewUrl); } catch (_) {}
+    state.previewUrl = null;
+  }
   state.selectedFile = null;
   state.fileType = null;
   resetUploadZone(type);
@@ -250,17 +353,18 @@ async function startAnalysis() {
   state.isAnalyzing = true;
   btn.disabled = true;
   btn.classList.add('loading');
-  btn.innerHTML = '<span class="btn-spinner"></span> Analyzing...';
+  const isVideo = state.fileType === 'video';
+  btn.innerHTML = `<span class="btn-spinner"></span> Analyzing ${isVideo ? 'Video' : 'Image'}...`;
 
   // Hide previous results
   const resultsSection = document.getElementById('results-section');
-  resultsSection.classList.remove('visible');
+  if (resultsSection) resultsSection.classList.remove('visible');
 
   try {
     const formData = new FormData();
     formData.append('file', state.selectedFile);
 
-    const endpoint = state.fileType === 'video'
+    const endpoint = isVideo
       ? `${API_BASE}/api/v1/analyze/video`
       : `${API_BASE}/api/v1/analyze/image`;
 
@@ -270,17 +374,25 @@ async function startAnalysis() {
     });
 
     if (!res.ok) {
-      const err = await res.json().catch(() => ({ detail: 'Analysis failed' }));
-      throw new Error(err.detail || `HTTP ${res.status}`);
+      let errorMsg = `Analysis failed (HTTP ${res.status})`;
+      try {
+        const err = await res.json();
+        if (err.detail) {
+          errorMsg = Array.isArray(err.detail)
+            ? err.detail.map(d => d.msg || JSON.stringify(d)).join(', ')
+            : String(err.detail);
+        }
+      } catch (_) {}
+      throw new Error(errorMsg);
     }
 
     const result = await res.json();
     state.currentResult = result;
 
     renderResults(result);
-    showToast('success', `Analysis complete — ${result.label}`);
+    showToast('success', `Analysis complete: ${result.label}`);
   } catch (err) {
-    showToast('error', `Error: ${err.message}`);
+    showToast('error', err.message || 'Analysis failed. Please check backend connection.');
   } finally {
     state.isAnalyzing = false;
     btn.disabled = false;
@@ -297,9 +409,9 @@ function renderResults(result) {
   const isReal = result.label === 'REAL';
   const verdictClass = isReal ? 'real' : 'fake';
 
-  // Verdict Card
+  // 1. Verdict Card
   const verdictCard = document.getElementById('verdict-card');
-  verdictCard.className = `card verdict-card ${verdictClass}`;
+  if (verdictCard) verdictCard.className = `card verdict-card ${verdictClass}`;
   
   const verdictResultEl = document.getElementById('verdict-result');
   if (verdictResultEl) {
@@ -307,7 +419,21 @@ function renderResults(result) {
     verdictResultEl.className = 'verdict-result';
   }
 
-  // Update Status Pill, Icon & Narrative (No numerical score displayed)
+  // 2. Model Confidence Score
+  const confVal = typeof result.confidence === 'number' ? result.confidence : 0;
+  const confNumEl = document.getElementById('confidence-number');
+  if (confNumEl) {
+    confNumEl.textContent = `${confVal.toFixed(1)}%`;
+  }
+  const confFill = document.getElementById('confidence-ring-fill');
+  if (confFill) {
+    const circumference = 2 * Math.PI * 70; // 439.82
+    const offset = circumference * (1 - Math.min(100, Math.max(0, confVal)) / 100);
+    confFill.style.strokeDasharray = `${circumference}`;
+    confFill.style.strokeDashoffset = `${offset}`;
+  }
+
+  // 3. Status Pill, Icon & Narrative
   const verdictIcon = document.getElementById('verdict-icon');
   const verdictBadgePill = document.getElementById('verdict-badge-pill');
   const verdictExplanation = document.getElementById('verdict-explanation');
@@ -336,7 +462,21 @@ function renderResults(result) {
       : 'Synthetic facial alterations, blending artifacts, and boundary discrepancies identified. Classified as AI-generated/manipulated content.';
   }
 
-  // Meta info
+  // 4. Probability Bars
+  if (result.probabilities) {
+    const pReal = Math.round((result.probabilities.real || 0) * 100);
+    const pFake = Math.round((result.probabilities.fake || 0) * 100);
+    const barReal = document.getElementById('prob-bar-real');
+    const barFake = document.getElementById('prob-bar-fake');
+    const pctReal = document.getElementById('prob-pct-real');
+    const pctFake = document.getElementById('prob-pct-fake');
+    if (barReal) barReal.style.width = `${pReal}%`;
+    if (barFake) barFake.style.width = `${pFake}%`;
+    if (pctReal) pctReal.textContent = `${pReal}%`;
+    if (pctFake) pctFake.textContent = `${pFake}%`;
+  }
+
+  // 5. Meta info
   const metaTime = document.getElementById('meta-time');
   if (metaTime) metaTime.textContent = `${result.inference_time_ms}ms`;
   const metaType = document.getElementById('meta-type');
@@ -344,28 +484,68 @@ function renderResults(result) {
   const metaId = document.getElementById('meta-id');
   if (metaId) metaId.textContent = result.id || '—';
 
-  // Artifact indicators (image only - qualitative status only, no numerical scores)
+  // 6. Uploaded Media Preview in Results
+  const resultsMediaCard = document.getElementById('results-media-card');
+  const resImgPreview = document.getElementById('result-image-preview');
+  const resVideoPreview = document.getElementById('result-video-preview');
+  const resBadge = document.getElementById('results-media-badge');
+  const resIcon = document.getElementById('results-media-icon');
+  const resFilename = document.getElementById('results-media-filename');
+  const resFilesize = document.getElementById('results-media-filesize');
+
+  if (resultsMediaCard) {
+    resultsMediaCard.style.display = 'block';
+    if (resFilename) resFilename.textContent = state.selectedFile?.name || result.filename || 'Uploaded File';
+    if (resFilesize) resFilesize.textContent = state.selectedFile ? formatFileSize(state.selectedFile.size) : '';
+
+    if (isVideo) {
+      if (resBadge) { resBadge.textContent = 'VIDEO'; resBadge.className = 'badge badge-warning'; }
+      if (resIcon) resIcon.textContent = '🎬';
+      if (resImgPreview) resImgPreview.style.display = 'none';
+      if (resVideoPreview) {
+        resVideoPreview.style.display = 'block';
+        if (state.previewUrl) {
+          resVideoPreview.src = state.previewUrl;
+        }
+      }
+    } else {
+      if (resBadge) { resBadge.textContent = 'IMAGE'; resBadge.className = 'badge badge-info'; }
+      if (resIcon) resIcon.textContent = '🖼️';
+      if (resVideoPreview) {
+        resVideoPreview.style.display = 'none';
+        try { resVideoPreview.pause(); } catch (_) {}
+      }
+      if (resImgPreview) {
+        resImgPreview.style.display = 'block';
+        if (state.previewUrl) {
+          resImgPreview.src = state.previewUrl;
+        }
+      }
+    }
+  }
+
+  // 7. Artifact indicators (image only)
   const artifactSection = document.getElementById('artifact-section');
   if (result.artifact_scores && !isVideo) {
-    artifactSection.style.display = 'block';
+    if (artifactSection) artifactSection.style.display = 'block';
     renderArtifactScores(result.artifact_scores);
   } else {
     if (artifactSection) artifactSection.style.display = 'none';
   }
 
-  // Video-specific results
+  // 8. Video-specific results
   const videoSection = document.getElementById('video-results-section');
   if (isVideo) {
-    videoSection.style.display = 'block';
+    if (videoSection) videoSection.style.display = 'block';
     renderVideoResults(result);
   } else {
     if (videoSection) videoSection.style.display = 'none';
   }
 
-  section.classList.add('visible');
-
-  // Scroll to results
-  section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (section) {
+    section.classList.add('visible');
+    section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 }
 
 function renderArtifactScores(scores) {
@@ -407,7 +587,7 @@ function renderVideoResults(result) {
   if (suspicious) suspicious.textContent = result.suspicious_frame_count || 0;
 
   const videoTime = document.getElementById('video-time');
-  if (videoTime) videoTime.textContent = `${(result.inference_time_ms / 1000).toFixed(1)}s`;
+  if (videoTime) videoTime.textContent = `${(result.inference_time_ms / 1000).toFixed(2)}s`;
 
   const temporalStatus = document.getElementById('video-temporal-status');
   if (temporalStatus) {
@@ -420,6 +600,29 @@ function renderVideoResults(result) {
   // Frame scores chart
   if (result.per_frame_scores && result.per_frame_scores.length > 0) {
     drawFrameScoresChart(result.per_frame_scores);
+  }
+
+  // Frame-by-frame detection summary list
+  const summaryBadge = document.getElementById('frame-summary-badge');
+  if (summaryBadge) {
+    summaryBadge.textContent = `${result.total_frames_analyzed || 0} Frames Analyzed`;
+  }
+
+  const listContainer = document.getElementById('frame-summary-list');
+  if (listContainer && result.per_frame_scores) {
+    listContainer.innerHTML = result.per_frame_scores.map((score, idx) => {
+      const isSuspicious = score >= 0.50;
+      const pct = (score * 100).toFixed(1);
+      return `
+        <div class="frame-pill-item ${isSuspicious ? 'suspicious' : 'authentic'}">
+          <span style="font-weight:600; color:var(--text-secondary);">F${idx + 1}</span>
+          <span style="font-size:10.5px; color:var(--text-muted);">${pct}%</span>
+          <span class="frame-pill-badge ${isSuspicious ? 'suspicious' : 'authentic'}">
+            ${isSuspicious ? 'FAKE' : 'REAL'}
+          </span>
+        </div>
+      `;
+    }).join('');
   }
 }
 

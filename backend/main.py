@@ -766,11 +766,17 @@ async def analyze_video(
     Analyze an uploaded video file (MP4, AVI, MOV) by extracting face sequence frames.
     Ties the result to the authenticated user if logged in.
     """
-    if not file.content_type.startswith("video/") and not file.filename.endswith((".mp4", ".avi", ".mov", ".mkv", ".webm")):
-        raise HTTPException(status_code=400, detail="File uploaded must be a video.")
+    filename_lower = file.filename.lower() if file.filename else ""
+    is_video_mime = bool(file.content_type and file.content_type.startswith("video/"))
+    is_video_ext = any(filename_lower.endswith(ext) for ext in (".mp4", ".avi", ".mov", ".mkv", ".webm"))
+    if not is_video_mime and not is_video_ext:
+        raise HTTPException(status_code=400, detail="File uploaded must be a video (MP4, AVI, MOV, or MKV).")
 
     contents = await file.read()
-    temp_video_path = os.path.join(PROJECT_ROOT, f"temp_{uuid.uuid4().hex[:6]}.mp4")
+    ext = os.path.splitext(filename_lower)[1] if filename_lower else ".mp4"
+    if ext not in [".mp4", ".avi", ".mov", ".mkv", ".webm"]:
+        ext = ".mp4"
+    temp_video_path = os.path.join(PROJECT_ROOT, f"temp_{uuid.uuid4().hex[:6]}{ext}")
 
     try:
         with open(temp_video_path, "wb") as f:
