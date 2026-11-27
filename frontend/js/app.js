@@ -300,41 +300,57 @@ function renderResults(result) {
   // Verdict Card
   const verdictCard = document.getElementById('verdict-card');
   verdictCard.className = `card verdict-card ${verdictClass}`;
-  document.getElementById('verdict-result').textContent = result.label;
-  document.getElementById('verdict-result').className = `verdict-result`;
+  
+  const verdictResultEl = document.getElementById('verdict-result');
+  if (verdictResultEl) {
+    verdictResultEl.textContent = isReal ? 'AUTHENTIC' : 'DEEPFAKE';
+    verdictResultEl.className = 'verdict-result';
+  }
 
-  // Confidence Ring
-  const confidence = result.confidence;
-  const ringFill = document.getElementById('confidence-ring-fill');
-  const circumference = 2 * Math.PI * 72; // r=72
-  ringFill.style.strokeDasharray = `${circumference}`;
-  // Animate after a brief delay
-  requestAnimationFrame(() => {
-    ringFill.style.strokeDashoffset = `${circumference * (1 - confidence / 100)}`;
-  });
+  // Update Status Pill, Icon & Narrative (No numerical score displayed)
+  const verdictIcon = document.getElementById('verdict-icon');
+  const verdictBadgePill = document.getElementById('verdict-badge-pill');
+  const verdictExplanation = document.getElementById('verdict-explanation');
 
-  document.getElementById('confidence-number').textContent = confidence.toFixed(1);
+  if (verdictIcon) {
+    verdictIcon.textContent = isReal ? '🛡️' : '⚠️';
+  }
 
-  // Probabilities
-  const realProb = result.probabilities?.real || 0;
-  const fakeProb = result.probabilities?.fake || 0;
-  document.getElementById('prob-real-fill').style.width = `${(realProb * 100).toFixed(1)}%`;
-  document.getElementById('prob-fake-fill').style.width = `${(fakeProb * 100).toFixed(1)}%`;
-  document.getElementById('prob-real-value').textContent = `${(realProb * 100).toFixed(1)}%`;
-  document.getElementById('prob-fake-value').textContent = `${(fakeProb * 100).toFixed(1)}%`;
+  if (verdictBadgePill) {
+    if (isReal) {
+      verdictBadgePill.textContent = 'VERIFIED AUTHENTIC';
+      verdictBadgePill.style.borderColor = 'rgba(16,185,129,0.5)';
+      verdictBadgePill.style.color = '#10b981';
+      verdictBadgePill.style.background = 'rgba(16,185,129,0.12)';
+    } else {
+      verdictBadgePill.textContent = 'MANIPULATION DETECTED';
+      verdictBadgePill.style.borderColor = 'rgba(239,68,68,0.5)';
+      verdictBadgePill.style.color = '#ef4444';
+      verdictBadgePill.style.background = 'rgba(239,68,68,0.12)';
+    }
+  }
+
+  if (verdictExplanation) {
+    verdictExplanation.textContent = isReal
+      ? 'No synthetic manipulation or adversarial perturbations detected. Visual and facial features conform to authentic organic media capture.'
+      : 'Synthetic facial alterations, blending artifacts, and boundary discrepancies identified. Classified as AI-generated/manipulated content.';
+  }
 
   // Meta info
-  document.getElementById('meta-time').textContent = `${result.inference_time_ms}ms`;
-  document.getElementById('meta-type').textContent = result.media_type?.toUpperCase() || 'IMAGE';
-  document.getElementById('meta-id').textContent = result.id || '—';
+  const metaTime = document.getElementById('meta-time');
+  if (metaTime) metaTime.textContent = `${result.inference_time_ms}ms`;
+  const metaType = document.getElementById('meta-type');
+  if (metaType) metaType.textContent = result.media_type?.toUpperCase() || 'IMAGE';
+  const metaId = document.getElementById('meta-id');
+  if (metaId) metaId.textContent = result.id || '—';
 
-  // Artifact scores (image only)
+  // Artifact indicators (image only - qualitative status only, no numerical scores)
   const artifactSection = document.getElementById('artifact-section');
   if (result.artifact_scores && !isVideo) {
     artifactSection.style.display = 'block';
     renderArtifactScores(result.artifact_scores);
   } else {
-    artifactSection.style.display = 'none';
+    if (artifactSection) artifactSection.style.display = 'none';
   }
 
   // Video-specific results
@@ -343,7 +359,7 @@ function renderResults(result) {
     videoSection.style.display = 'block';
     renderVideoResults(result);
   } else {
-    videoSection.style.display = 'none';
+    if (videoSection) videoSection.style.display = 'none';
   }
 
   section.classList.add('visible');
@@ -354,47 +370,52 @@ function renderResults(result) {
 
 function renderArtifactScores(scores) {
   const items = [
-    { key: 'blending_artifacts', label: 'Blending Artifacts', icon: '🔀' },
-    { key: 'texture_inconsistency', label: 'Texture Inconsistency', icon: '🧶' },
-    { key: 'eye_reflection_mismatch', label: 'Eye Reflection', icon: '👁️' },
-    { key: 'boundary_edge_noise', label: 'Boundary Noise', icon: '📐' },
+    { key: 'blending_artifacts', label: 'Blending Seam Consistency', icon: '🔀' },
+    { key: 'texture_inconsistency', label: 'Facial Texture Uniformity', icon: '🧶' },
+    { key: 'eye_reflection_mismatch', label: 'Corneal Reflection Symmetry', icon: '👁️' },
+    { key: 'boundary_edge_noise', label: 'Boundary Artifacts & Noise', icon: '📐' },
   ];
 
   const grid = document.getElementById('artifact-grid');
+  if (!grid) return;
+
   grid.innerHTML = items.map(item => {
     const value = scores[item.key] || 0;
-    const pct = (value * 100).toFixed(1);
-    const level = value > 0.6 ? 'high' : value > 0.3 ? 'medium' : 'low';
+    const isAnomaly = value > 0.5;
+    const statusText = isAnomaly ? 'ANOMALY DETECTED' : 'CONSISTENT';
+    const statusColor = isAnomaly ? '#ef4444' : '#10b981';
+    const statusBg = isAnomaly ? 'rgba(239,68,68,0.12)' : 'rgba(16,185,129,0.12)';
+    const statusBorder = isAnomaly ? 'rgba(239,68,68,0.35)' : 'rgba(16,185,129,0.35)';
 
     return `
-      <div class="artifact-item">
-        <div class="artifact-name">${item.icon} ${item.label}</div>
-        <div class="artifact-score-bar">
-          <div class="artifact-score-fill ${level}" style="width: 0%"
-               data-target-width="${pct}%"></div>
+      <div class="artifact-item" style="display:flex; justify-content:space-between; align-items:center; padding:12px 14px;">
+        <div class="artifact-name" style="margin-bottom:0; font-weight:600;">${item.icon} ${item.label}</div>
+        <div style="padding:4px 12px; border-radius:6px; font-size:11px; font-weight:700; font-family:'JetBrains Mono',monospace; letter-spacing:0.04em; color:${statusColor}; background:${statusBg}; border:1px solid ${statusBorder};">
+          ${statusText}
         </div>
-        <div class="artifact-value">${pct}%</div>
       </div>
     `;
   }).join('');
-
-  // Animate bars
-  requestAnimationFrame(() => {
-    grid.querySelectorAll('.artifact-score-fill').forEach(bar => {
-      bar.style.width = bar.dataset.targetWidth;
-    });
-  });
 }
 
 function renderVideoResults(result) {
   // Stats
-  document.getElementById('video-total-frames').textContent = result.total_frames_analyzed || 0;
-  document.getElementById('video-suspicious').textContent = result.suspicious_frame_count || 0;
-  document.getElementById('video-time').textContent = `${(result.inference_time_ms / 1000).toFixed(1)}s`;
-  document.getElementById('video-avg-score').textContent =
-    result.per_frame_scores
-      ? (result.per_frame_scores.reduce((a, b) => a + b, 0) / result.per_frame_scores.length * 100).toFixed(1) + '%'
-      : '—';
+  const totalFrames = document.getElementById('video-total-frames');
+  if (totalFrames) totalFrames.textContent = result.total_frames_analyzed || 0;
+
+  const suspicious = document.getElementById('video-suspicious');
+  if (suspicious) suspicious.textContent = result.suspicious_frame_count || 0;
+
+  const videoTime = document.getElementById('video-time');
+  if (videoTime) videoTime.textContent = `${(result.inference_time_ms / 1000).toFixed(1)}s`;
+
+  const temporalStatus = document.getElementById('video-temporal-status');
+  if (temporalStatus) {
+    const isCompromised = (result.suspicious_frame_count || 0) > 0 || result.label === 'DEEPFAKE';
+    temporalStatus.textContent = isCompromised ? 'INCONSISTENT' : 'STABLE';
+    temporalStatus.style.color = isCompromised ? '#ef4444' : '#10b981';
+    temporalStatus.style.fontSize = '14px';
+  }
 
   // Frame scores chart
   if (result.per_frame_scores && result.per_frame_scores.length > 0) {
@@ -443,14 +464,12 @@ function drawFrameScoresChart(scores) {
   ctx.stroke();
   ctx.setLineDash([]);
 
-  // Labels
+  // Labels (Status zones, no numerical scores)
   ctx.fillStyle = '#64748b';
-  ctx.font = '10px JetBrains Mono, monospace';
+  ctx.font = '9px JetBrains Mono, monospace';
   ctx.textAlign = 'right';
-  for (let i = 0; i <= 4; i++) {
-    const y = padding.top + (chartH / 4) * i;
-    ctx.fillText(`${(100 - i * 25)}%`, padding.left - 6, y + 3);
-  }
+  ctx.fillText('ANOMALY', padding.left - 6, padding.top + 10);
+  ctx.fillText('ORGANIC', padding.left - 6, padding.top + chartH - 2);
 
   ctx.textAlign = 'center';
   const step = Math.max(1, Math.floor(scores.length / 8));
@@ -540,7 +559,7 @@ function renderHistory(items, meta = {}) {
             <th>File</th>
             <th>Type</th>
             <th>Result</th>
-            <th>Confidence</th>
+            <th>Integrity Status</th>
             <th>Time</th>
             <th>Date</th>
             <th></th>
@@ -557,10 +576,12 @@ function renderHistory(items, meta = {}) {
               </td>
               <td>
                 <span class="history-label-badge ${item.label === 'REAL' ? 'real' : 'fake'}">
-                  ${item.label === 'REAL' ? '✓' : '⚠'} ${item.label || '—'}
+                  ${item.label === 'REAL' ? '✓' : '⚠'} ${item.label === 'REAL' ? 'AUTHENTIC' : 'DEEPFAKE'}
                 </span>
               </td>
-              <td class="confidence-pill">${item.confidence != null ? item.confidence.toFixed(1) + '%' : '—'}</td>
+              <td style="font-weight:700; font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.04em; color:${item.label === 'REAL' ? '#10b981' : '#ef4444'};">
+                ${item.label === 'REAL' ? 'VERIFIED ORGANIC' : 'MANIPULATION DETECTED'}
+              </td>
               <td style="color:var(--text-muted);font-family:'JetBrains Mono',monospace;font-size:12px;">
                 ${item.inference_time_ms != null ? item.inference_time_ms + 'ms' : '—'}
               </td>

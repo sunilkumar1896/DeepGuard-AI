@@ -1882,7 +1882,23 @@ input, textarea { font-family: inherit; }
 .verdict-card.real .verdict-result { color: var(--accent-green); }
 .verdict-card.fake .verdict-result { color: var(--accent-red); }
 
-/* Confidence Ring */
+.verdict-status-container {
+  margin: 22px auto 18px;
+  padding: 24px 18px;
+  border-radius: var(--radius-lg);
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  text-align: center;
+  transition: all 0.3s ease;
+}
+.verdict-card.real .verdict-status-container {
+  background: rgba(16, 185, 129, 0.04);
+  border-color: rgba(16, 185, 129, 0.2);
+}
+.verdict-card.fake .verdict-status-container {
+  background: rgba(239, 68, 68, 0.04);
+  border-color: rgba(239, 68, 68, 0.2);
+}
 .confidence-ring-container {
   width: 175px; height: 175px;
   margin: 18px auto;

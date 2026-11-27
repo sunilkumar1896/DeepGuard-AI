@@ -243,46 +243,31 @@
                   </div>
                 </div>
 
-                <!-- Confidence Score -->
+                <!-- Forensic Classification -->
                 <div class="dc-confidence">
-                  <div class="dc-confidence-label">Confidence Score</div>
-                  <div class="dc-confidence-bar-track">
-                    <div class="dc-confidence-bar-fill" style="width:0%" data-target="94.3"></div>
-                  </div>
-                  <div class="dc-confidence-value">94.3%</div>
+                  <div class="dc-confidence-label">Forensic Classification</div>
+                  <div class="dc-confidence-value" style="color:var(--accent-red); font-size:12px; font-weight:700; font-family:'JetBrains Mono',monospace; letter-spacing:0.04em;">MANIPULATION DETECTED</div>
                 </div>
               </div>
 
-              <!-- Artifact Analysis Bars -->
+              <!-- Artifact Indicators -->
               <div class="dc-artifacts">
-                <div class="dc-artifact-title">Artifact Analysis</div>
+                <div class="dc-artifact-title">Artifact Detection Summary</div>
                 <div class="dc-artifact-row">
                   <span class="dc-artifact-label">GAN Artifacts</span>
-                  <div class="dc-artifact-track">
-                    <div class="dc-artifact-fill high" style="width:0%" data-target="87%"></div>
-                  </div>
-                  <span class="dc-artifact-pct">87%</span>
+                  <span class="dc-artifact-pct" style="color:var(--accent-red); font-weight:700;">DETECTED</span>
                 </div>
                 <div class="dc-artifact-row">
                   <span class="dc-artifact-label">Blending Seam</span>
-                  <div class="dc-artifact-track">
-                    <div class="dc-artifact-fill high" style="width:0%" data-target="79%"></div>
-                  </div>
-                  <span class="dc-artifact-pct">79%</span>
+                  <span class="dc-artifact-pct" style="color:var(--accent-red); font-weight:700;">DETECTED</span>
                 </div>
                 <div class="dc-artifact-row">
-                  <span class="dc-artifact-label">Eye Mismatch</span>
-                  <div class="dc-artifact-track">
-                    <div class="dc-artifact-fill medium" style="width:0%" data-target="61%"></div>
-                  </div>
-                  <span class="dc-artifact-pct">61%</span>
+                  <span class="dc-artifact-label">Eye Reflection</span>
+                  <span class="dc-artifact-pct" style="color:var(--accent-yellow); font-weight:700;">IRREGULAR</span>
                 </div>
                 <div class="dc-artifact-row">
-                  <span class="dc-artifact-label">Texture Shift</span>
-                  <div class="dc-artifact-track">
-                    <div class="dc-artifact-fill medium" style="width:0%" data-target="48%"></div>
-                  </div>
-                  <span class="dc-artifact-pct">48%</span>
+                  <span class="dc-artifact-label">Texture Boundary</span>
+                  <span class="dc-artifact-pct" style="color:var(--accent-green); font-weight:700;">CONSISTENT</span>
                 </div>
               </div>
 
@@ -505,11 +490,11 @@
             <div class="step-visual step-verdict">
               <div class="step-visual-inner">
                 <div class="step-verdict-badge fake">DEEPFAKE</div>
-                <div class="step-verdict-conf">94.3% Confidence</div>
+                <div class="step-verdict-conf" style="color:var(--accent-red); font-weight:700;">MANIPULATION DETECTED</div>
               </div>
             </div>
             <h3 class="step-title">Forensic Verdict</h3>
-            <p class="step-desc">Receive a detailed report with confidence score, probability bars, artifact breakdown, and explainable AI visualizations.</p>
+            <p class="step-desc">Receive a definitive verdict report, comprehensive artifact breakdown, and explainable AI visualizations.</p>
           </div>
         </div>
       </div>
@@ -843,7 +828,7 @@
           <div class="cta-features-row">
             <span>✓ Images & Videos</span>
             <span>✓ Real-time Results</span>
-            <span>✓ Confidence Scores</span>
+            <span>✓ Definitive Verdicts</span>
             <span>✓ Artifact Breakdown</span>
           </div>
         </div>
@@ -989,35 +974,15 @@
                 <div class="verdict-label">Detection Verdict</div>
                 <div id="verdict-result" class="verdict-result">—</div>
 
-                <!-- Confidence Ring -->
-                <div class="confidence-ring-container">
-                  <svg class="confidence-ring" viewBox="0 0 160 160" aria-hidden="true">
-                    <circle class="confidence-ring-bg" cx="80" cy="80" r="72" />
-                    <circle id="confidence-ring-fill" class="confidence-ring-fill" cx="80" cy="80" r="72"
-                      style="stroke-dasharray: 452.39; stroke-dashoffset: 452.39;" />
-                  </svg>
-                  <div class="confidence-value">
-                    <div id="confidence-number" class="confidence-number">0</div>
-                    <div class="confidence-unit">% confidence</div>
+                <!-- Forensic Status Display (No numerical score) -->
+                <div class="verdict-status-container" style="margin: 22px auto 18px; padding: 20px 16px; border-radius: 12px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.07); text-align: center;">
+                  <div id="verdict-icon" style="font-size: 56px; line-height: 1; margin-bottom: 12px; filter: drop-shadow(0 0 16px rgba(0,240,255,0.3));">🛡️</div>
+                  <div id="verdict-badge-pill" style="display: inline-block; padding: 6px 18px; border-radius: 9999px; font-size: 0.85rem; font-weight: 800; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; background: rgba(0,240,255,0.1); border: 1px solid #00f0ff; color: #00f0ff;">
+                    ANALYSIS COMPLETE
                   </div>
-                </div>
-
-                <!-- Probability Bars -->
-                <div class="probability-bars">
-                  <div class="prob-row">
-                    <span class="prob-label real">REAL</span>
-                    <div class="prob-bar-track">
-                      <div id="prob-real-fill" class="prob-bar-fill real" style="width: 0%"></div>
-                    </div>
-                    <span id="prob-real-value" class="prob-value">0%</span>
-                  </div>
-                  <div class="prob-row">
-                    <span class="prob-label fake">FAKE</span>
-                    <div class="prob-bar-track">
-                      <div id="prob-fake-fill" class="prob-bar-fill fake" style="width: 0%"></div>
-                    </div>
-                    <span id="prob-fake-value" class="prob-value">0%</span>
-                  </div>
+                  <p id="verdict-explanation" style="margin: 14px 0 0; font-size: 0.92rem; color: var(--text-secondary); line-height: 1.55;">
+                    Forensic classification evaluated against DeepGuard neural verification models.
+                  </p>
                 </div>
 
                 <!-- Meta Info -->
@@ -1083,8 +1048,8 @@
                       <div class="video-stat-label">Process Time</div>
                     </div>
                     <div class="video-stat-item">
-                      <div id="video-avg-score" class="video-stat-value">—</div>
-                      <div class="video-stat-label">Avg Score</div>
+                      <div id="video-temporal-status" class="video-stat-value">—</div>
+                      <div class="video-stat-label">Temporal Status</div>
                     </div>
                   </div>
                 </div>
