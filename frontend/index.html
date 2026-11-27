@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DeepGuard AI — Forensic Deepfake Detection Platform</title>
-  <meta name="description" content="Enterprise-grade AI deepfake detection using Hybrid CNN-Transformer architecture. Detect manipulated images and videos with 96.67% accuracy and 0.9986 AUC score." />
+  <meta name="description" content="Enterprise-grade AI deepfake detection using Hybrid CNN-Transformer architecture. Detect manipulated images and videos with forensic verification precision." />
   <meta name="keywords" content="deepfake detection, AI, forensic analysis, media verification, CNN transformer" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='28' font-size='28'>🛡️</text></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -55,7 +55,6 @@
       <div class="nav-center-links" id="landing-nav-links">
         <a href="#features" class="nav-anchor" id="nav-features">Detection</a>
         <a href="#how-it-works" class="nav-anchor" id="nav-how">How It Works</a>
-        <a href="#metrics" class="nav-anchor" id="nav-metrics">Performance</a>
         <a href="#architecture" class="nav-anchor" id="nav-arch">Architecture</a>
         <a href="#get-in-touch" class="nav-anchor highlight-link" id="nav-contact">Get in Touch</a>
       </div>
@@ -142,8 +141,8 @@
         </h1>
 
         <p class="hero-subtitle">
-          Advanced Hybrid CNN-Transformer architecture delivering <strong>96.67% accuracy</strong>
-          in identifying AI-generated and manipulated media across images and videos in real time.
+          Advanced Hybrid CNN-Transformer architecture delivering real-time forensic verification
+          in identifying AI-generated and manipulated media across images and videos.
         </p>
 
         <div class="hero-cta-row">
@@ -155,28 +154,6 @@
             See How It Works
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
           </a>
-        </div>
-
-        <div class="hero-stats-row" aria-label="Key performance metrics">
-          <div class="hero-stat">
-            <div class="hero-stat-value" data-count="96.67" data-suffix="%">0%</div>
-            <div class="hero-stat-label">Detection Accuracy</div>
-          </div>
-          <div class="hero-stat-divider" aria-hidden="true"></div>
-          <div class="hero-stat">
-            <div class="hero-stat-value" data-count="0.9986" data-prefix="">0.00</div>
-            <div class="hero-stat-label">AUC Score</div>
-          </div>
-          <div class="hero-stat-divider" aria-hidden="true"></div>
-          <div class="hero-stat">
-            <div class="hero-stat-value" data-count="3" data-suffix="">0</div>
-            <div class="hero-stat-label">AI Models Built</div>
-          </div>
-          <div class="hero-stat-divider" aria-hidden="true"></div>
-          <div class="hero-stat">
-            <div class="hero-stat-value" data-count="20" data-suffix="">0</div>
-            <div class="hero-stat-label">Training Epochs</div>
-          </div>
         </div>
 
       </div>
@@ -278,8 +255,8 @@
           <div class="float-card float-card-1" aria-hidden="true">
             <div class="float-card-icon">⚡</div>
             <div class="float-card-text">
-              <div class="float-card-val">~120ms</div>
-              <div class="float-card-lbl">Inference Time</div>
+              <div class="float-card-val">Real-time</div>
+              <div class="float-card-lbl">Low-latency Scan</div>
             </div>
           </div>
 
@@ -367,11 +344,11 @@
             </div>
             <h3 class="feature-card-title">CNN Feature Extraction</h3>
             <p class="feature-card-desc">
-              EfficientNet-B4 backbone with 17.5M parameters extracts deep spatial features from facial regions, capturing subtle texture inconsistencies and blending artifacts.
+              EfficientNet-B4 backbone extracts deep spatial features from facial regions, capturing subtle texture inconsistencies and blending artifacts.
             </p>
             <div class="feature-card-tags">
               <span class="ftag">EfficientNet-B4</span>
-              <span class="ftag">17.5M Params</span>
+              <span class="ftag">Deep Feature Maps</span>
               <span class="ftag">ImageNet Pretrained</span>
             </div>
           </article>
@@ -500,69 +477,6 @@
       </div>
     </section>
 
-    <!-- ── METRICS SECTION ───────────────────────────────────── -->
-    <section class="metrics-section" id="metrics" aria-label="Performance metrics">
-      <div class="metrics-bg-glow" aria-hidden="true"></div>
-      <div class="section-container">
-        <div class="section-eyebrow">Validated Performance</div>
-        <h2 class="section-heading">
-          Precision you can<br/>
-          <span class="text-gradient-cyan">trust</span>
-        </h2>
-
-        <div class="metrics-grid">
-          <div class="metric-card metric-primary">
-            <div class="metric-icon" aria-hidden="true">📊</div>
-            <div class="metric-value animate-count" data-count="96.67" data-suffix="%">0%</div>
-            <div class="metric-label">Detection Accuracy</div>
-            <div class="metric-desc">On held-out test set, 20-epoch training</div>
-          </div>
-          <div class="metric-card">
-            <div class="metric-icon" aria-hidden="true">🎯</div>
-            <div class="metric-value animate-count" data-count="0.9986" data-suffix="">0.00</div>
-            <div class="metric-label">AUC-ROC Score</div>
-            <div class="metric-desc">Near-perfect discrimination ability</div>
-          </div>
-          <div class="metric-card">
-            <div class="metric-icon" aria-hidden="true">⚡</div>
-            <div class="metric-value animate-count" data-count="120" data-suffix="ms">0ms</div>
-            <div class="metric-label">Inference Speed</div>
-            <div class="metric-desc">Per image on standard GPU hardware</div>
-          </div>
-          <div class="metric-card">
-            <div class="metric-icon" aria-hidden="true">🧠</div>
-            <div class="metric-value animate-count" data-count="17.5" data-suffix="M">0M</div>
-            <div class="metric-label">CNN Parameters</div>
-            <div class="metric-desc">EfficientNet-B4 feature extractor</div>
-          </div>
-          <div class="metric-card">
-            <div class="metric-icon" aria-hidden="true">🔬</div>
-            <div class="metric-value animate-count" data-count="4" data-suffix="">0</div>
-            <div class="metric-label">Artifact Dimensions</div>
-            <div class="metric-desc">Blending, texture, eyes, boundary</div>
-          </div>
-          <div class="metric-card">
-            <div class="metric-icon" aria-hidden="true">🏆</div>
-            <div class="metric-value animate-count" data-count="3" data-suffix="">0</div>
-            <div class="metric-label">Models Evaluated</div>
-            <div class="metric-desc">CNN, ViT, and Hybrid compared</div>
-          </div>
-        </div>
-
-        <!-- Training Chart Preview -->
-        <div class="training-preview-card">
-          <div class="training-preview-header">
-            <div class="training-preview-title">
-              <span style="color:var(--accent-cyan)">●</span> Val AUC
-              <span style="color:var(--accent-purple); margin-left:16px;">●</span> Val Accuracy
-            </div>
-            <div class="training-preview-badge">20 Epochs · Best AUC: 0.9986</div>
-          </div>
-          <canvas id="hero-training-chart" class="hero-training-canvas"></canvas>
-        </div>
-      </div>
-    </section>
-
     <!-- ── ARCHITECTURE SECTION ──────────────────────────────── -->
     <section class="arch-landing-section" id="architecture" aria-label="Model architecture">
       <div class="section-container">
@@ -590,7 +504,7 @@
             <div class="arch-flow-node arch-node-cnn">
               <div class="arch-flow-icon">🧠</div>
               <div class="arch-flow-name">CNN Encoder</div>
-              <div class="arch-flow-detail">EfficientNet-B4 · 17.5M params</div>
+              <div class="arch-flow-detail">EfficientNet-B4 Backbone</div>
             </div>
             <div class="arch-flow-arrow">→</div>
             <div class="arch-flow-node arch-node-transformer">
@@ -602,7 +516,7 @@
             <div class="arch-flow-node arch-node-output">
               <div class="arch-flow-icon">🎯</div>
               <div class="arch-flow-name">Verdict</div>
-              <div class="arch-flow-detail">REAL / DEEPFAKE + Confidence</div>
+              <div class="arch-flow-detail">REAL / DEEPFAKE Forensic Verdict</div>
             </div>
           </div>
 
@@ -610,7 +524,7 @@
             <div class="arch-spec-card">
               <div class="arch-spec-label">CNN Backbone</div>
               <div class="arch-spec-value">EfficientNet-B4</div>
-              <div class="arch-spec-sub">Compound scaling, 17.5M parameters</div>
+              <div class="arch-spec-sub">Compound scaled spatial feature extraction</div>
             </div>
             <div class="arch-spec-card">
               <div class="arch-spec-label">Transformer Depth</div>
@@ -620,7 +534,7 @@
             <div class="arch-spec-card">
               <div class="arch-spec-label">Training Setup</div>
               <div class="arch-spec-value">AdamW + Cosine LR</div>
-              <div class="arch-spec-sub">20 epochs, CosineAnnealing schedule</div>
+              <div class="arch-spec-sub">CosineAnnealing learning rate schedule</div>
             </div>
             <div class="arch-spec-card">
               <div class="arch-spec-label">Input Resolution</div>
@@ -695,7 +609,7 @@
                 <div class="cic-feature-icon">⚡</div>
                 <div class="cic-feature-text">
                   <strong>Ultra-Low Latency Pipeline</strong>
-                  <span>Average 120ms inference for real-time video streaming &amp; identity verification.</span>
+                  <span>Optimized inference pipeline for real-time video streaming &amp; identity verification.</span>
                 </div>
               </div>
 
@@ -738,7 +652,7 @@
             </div>
 
             <div class="cic-cert-row">
-              <span class="cic-cert-tag">✓ 96.67% Verified Accuracy</span>
+              <span class="cic-cert-tag">✓ Forensic-Grade Verification</span>
               <span class="cic-cert-tag">✓ Sub-2h Response SLA</span>
               <span class="cic-cert-tag">✓ NIST AI Compliant</span>
             </div>
@@ -881,14 +795,12 @@
               <li><a href="#features" class="footer-link">Face Analysis</a></li>
               <li><a href="#features" class="footer-link">Video Analysis</a></li>
               <li><a href="#architecture" class="footer-link">AI Architecture</a></li>
-              <li><a href="#metrics" class="footer-link">Performance</a></li>
             </ul>
           </div>
 
           <div class="footer-links-col">
             <div class="footer-links-heading">Research</div>
             <ul class="footer-links-list">
-              <li><a href="#metrics" class="footer-link">Model Metrics</a></li>
               <li><a href="#how-it-works" class="footer-link">Methodology</a></li>
               <li><a href="#architecture" class="footer-link">Architecture</a></li>
             </ul>
@@ -1120,12 +1032,7 @@
         <div class="card" style="margin-bottom:28px;">
           <div class="card-header">
             <div class="card-title">
-              <span class="card-title-icon">📈</span> Training Performance (20 Epochs)
-            </div>
-            <div style="font-size:12px;color:var(--text-muted);">
-              Best AUC: <span style="color:var(--accent-cyan);font-weight:700;font-family:'JetBrains Mono',monospace;">0.9986</span>
-              &nbsp;|&nbsp;
-              Best Acc: <span style="color:var(--accent-purple);font-weight:700;font-family:'JetBrains Mono',monospace;">96.67%</span>
+              <span class="card-title-icon">📈</span> Training Convergence History
             </div>
           </div>
           <div class="training-chart-container">
@@ -1168,7 +1075,7 @@
             <div class="stat-card amber" style="margin-bottom:0;">
               <div class="stat-card-label">CNN Backbone</div>
               <div class="stat-card-value" style="font-size:18px;">EfficientNet-B4</div>
-              <div class="stat-card-sub">17.5M parameters</div>
+              <div class="stat-card-sub">Compound scaling feature extractor</div>
             </div>
             <div class="stat-card cyan" style="margin-bottom:0;">
               <div class="stat-card-label">Transformer</div>
@@ -1177,8 +1084,8 @@
             </div>
             <div class="stat-card green" style="margin-bottom:0;">
               <div class="stat-card-label">Training</div>
-              <div class="stat-card-value" style="font-size:18px;">20 Epochs</div>
-              <div class="stat-card-sub">AdamW, CosineAnnealing LR</div>
+              <div class="stat-card-value" style="font-size:18px;">AdamW Optimizer</div>
+              <div class="stat-card-sub">CosineAnnealing LR schedule</div>
             </div>
           </div>
         </div>
@@ -1374,130 +1281,6 @@
         }
       });
 
-      // ── Animate hero stats on load ───────────────────────────
-      function animateValue(el, target, duration) {
-        var start = 0;
-        var startTime = null;
-        var suffix = el.dataset.suffix || '';
-        var prefix = el.dataset.prefix || '';
-        var isDecimal = String(target).indexOf('.') !== -1;
-        var decimals = isDecimal ? (String(target).split('.')[1] || '').length : 0;
-
-        function step(timestamp) {
-          if (!startTime) startTime = timestamp;
-          var progress = Math.min((timestamp - startTime) / duration, 1);
-          var eased = 1 - Math.pow(1 - progress, 3);
-          var current = start + (target - start) * eased;
-          el.textContent = prefix + current.toFixed(decimals) + suffix;
-          if (progress < 1) requestAnimationFrame(step);
-        }
-        requestAnimationFrame(step);
-      }
-
-      // Hero stat counters
-      document.querySelectorAll('.hero-stat-value[data-count]').forEach(function(el) {
-        var target = parseFloat(el.dataset.count);
-        animateValue(el, target, 2000);
-      });
-
-      // Metrics counters (triggered on scroll)
-      var metricsObserver = new IntersectionObserver(function(entries) {
-        entries.forEach(function(entry) {
-          if (entry.isIntersecting) {
-            entry.target.querySelectorAll('.animate-count[data-count]').forEach(function(el) {
-              if (!el.dataset.animated) {
-                el.dataset.animated = '1';
-                var target = parseFloat(el.dataset.count);
-                animateValue(el, target, 1800);
-              }
-            });
-            metricsObserver.unobserve(entry.target);
-          }
-        });
-      }, { threshold: 0.3 });
-
-      var metricsSection = document.getElementById('metrics');
-      if (metricsSection) metricsObserver.observe(metricsSection);
-
-      // ── Hero detection card animations ──────────────────────
-      function animateHeroCard() {
-        // Confidence bar
-        setTimeout(function() {
-          var bar = document.querySelector('.dc-confidence-bar-fill');
-          if (bar) bar.style.width = bar.dataset.target + '%';
-        }, 800);
-
-        // Artifact bars
-        setTimeout(function() {
-          document.querySelectorAll('.dc-artifact-fill').forEach(function(bar) {
-            bar.style.width = bar.dataset.target;
-          });
-        }, 1200);
-      }
-      animateHeroCard();
-
-      // ── Mini training chart in metrics section ───────────────
-      function drawMiniChart() {
-        var canvas = document.getElementById('hero-training-chart');
-        if (!canvas) return;
-        var ctx = canvas.getContext('2d');
-        var dpr = window.devicePixelRatio || 1;
-        var rect = canvas.getBoundingClientRect();
-        canvas.width = rect.width * dpr;
-        canvas.height = rect.height * dpr;
-        ctx.scale(dpr, dpr);
-
-        var w = rect.width, h = rect.height;
-        var pad = { top: 16, right: 16, bottom: 24, left: 40 };
-        var cw = w - pad.left - pad.right;
-        var ch = h - pad.top - pad.bottom;
-
-        var aucData = [0.652,0.908,0.848,0.880,0.894,0.913,0.879,0.984,0.895,0.938,0.950,0.999,0.950,0.988,0.958,0.924,0.870,0.978,0.969,0.969];
-        var accData = [0.813,0.907,0.920,0.927,0.947,0.933,0.907,0.927,0.947,0.960,0.947,0.953,0.947,0.953,0.947,0.947,0.933,0.953,0.967,0.947];
-
-        ctx.clearRect(0, 0, w, h);
-
-        // Grid
-        ctx.strokeStyle = 'rgba(255,255,255,0.05)';
-        ctx.lineWidth = 1;
-        for (var i = 0; i <= 4; i++) {
-          var y = pad.top + (ch/4)*i;
-          ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(w-pad.right, y); ctx.stroke();
-          ctx.fillStyle = '#4a5568'; ctx.font = '10px Inter, sans-serif'; ctx.textAlign = 'right';
-          ctx.fillText((1.0 - i*0.25).toFixed(2), pad.left-6, y+3);
-        }
-
-        // X labels
-        ctx.fillStyle = '#4a5568'; ctx.textAlign = 'center'; ctx.font = '10px Inter';
-        [1,5,10,15,20].forEach(function(ep) {
-          var x = pad.left + (cw/(aucData.length-1))*(ep-1);
-          ctx.fillText('E'+ep, x, h-4);
-        });
-
-        function drawLine(data, color) {
-          ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.lineJoin = 'round';
-          ctx.beginPath();
-          data.forEach(function(v, i) {
-            var x = pad.left + (cw/(data.length-1))*i;
-            var y = pad.top + ch*(1-v);
-            if (i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
-          });
-          ctx.stroke();
-        }
-
-        drawLine(aucData, '#06b6d4');
-        drawLine(accData, '#8b5cf6');
-      }
-
-      // Draw chart when metrics section visible
-      var chartObserver = new IntersectionObserver(function(entries) {
-        entries.forEach(function(e) {
-          if (e.isIntersecting) { drawMiniChart(); chartObserver.unobserve(e.target); }
-        });
-      }, { threshold: 0.2 });
-      var chartCanvas = document.getElementById('hero-training-chart');
-      if (chartCanvas) chartObserver.observe(chartCanvas.closest('.training-preview-card') || chartCanvas);
-
       // ── Scroll reveal animations ─────────────────────────────
       var revealObserver = new IntersectionObserver(function(entries) {
         entries.forEach(function(entry) {
@@ -1508,7 +1291,7 @@
         });
       }, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
 
-      document.querySelectorAll('.feature-card, .step-item, .metric-card, .arch-spec-card, .usecase-card, .arch-flow-node').forEach(function(el) {
+      document.querySelectorAll('.feature-card, .step-item, .arch-spec-card, .usecase-card, .arch-flow-node').forEach(function(el) {
         el.classList.add('reveal-on-scroll');
         revealObserver.observe(el);
       });
